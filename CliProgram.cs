@@ -1,6 +1,5 @@
 using NAudio.Wave;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -349,7 +348,11 @@ namespace DspAdpcmTool
             DspFile rightChannel = File.Exists(rightPath) ? ReadDsp(rightPath) : null;
 
             if (rightChannel != null
-                && (rightChannel.Samples != leftChannel.Samples || rightChannel.Rate != leftChannel.Rate))
+                && (rightChannel.Samples != leftChannel.Samples
+                    || rightChannel.Rate != leftChannel.Rate
+                    || rightChannel.Looped != leftChannel.Looped
+                    || rightChannel.LoopStart != leftChannel.LoopStart
+                    || rightChannel.LoopEnd != leftChannel.LoopEnd))
             {
                 throw new InvalidDataException("Stereo DSP channels do not match.");
             }
@@ -425,6 +428,18 @@ namespace DspAdpcmTool
 
                 reader.BaseStream.Position = HeaderSize;
                 file.Data = reader.ReadBytes((int)(reader.BaseStream.Length - HeaderSize));
+
+                if (file.Rate <= 0 || file.Rate > 384000)
+                {
+                    throw new InvalidDataException("DSP file has an invalid sample rate.");
+                }
+
+                int requiredBytes = DspAdpcmCodec.SampleCountToByteCount(file.Samples);
+                if (file.Data.Length < requiredBytes)
+                {
+                    throw new InvalidDataException("DSP file is truncated.");
+                }
+
                 return file;
             }
         }
@@ -441,6 +456,11 @@ namespace DspAdpcmTool
                 byte predictorScale = f.Data[frameOffset++];
                 int predictor = predictorScale >> 4;
                 int scalePower = predictorScale & 0x0F;
+
+                if (predictor > 7 || scalePower > 12)
+                {
+                    throw new InvalidDataException("DSP frame has an invalid predictor or scale value.");
+                }
                 int coefficient1 = f.Context.Coefficients[predictor * 2];
                 int coefficient2 = f.Context.Coefficients[predictor * 2 + 1];
                 int samplesInFrame = Math.Min(DspAdpcmCodec.SamplesPerFrame, pcm.Length - outputPosition);

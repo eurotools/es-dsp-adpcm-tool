@@ -53,6 +53,8 @@ DSPADPCM.exe -D input.dsp output.wav
 
 If a matching `input_R.dsp` file is present, both channels are decoded into a stereo WAV. Otherwise, the output is mono.
 
+The decoder validates the sample rate, frame predictor and scale values, encoded data length, and matching metadata between stereo channel files.
+
 ## Exit codes
 
 - `0`: conversion completed successfully.
