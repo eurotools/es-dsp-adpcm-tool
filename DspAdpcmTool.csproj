@@ -69,11 +69,15 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Program.cs" />
+    <Compile Include="CliProgram.cs" />
+    <Compile Include="DspAdpcmCodec.cs" />
+    <Compile Include="DspAdpcmCoefficients.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="README.md" />
+    <None Include="THIRD_PARTY_NOTICES.md" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\..\..\eurosound_redux\packages\Fody.6.6.0\build\Fody.targets" Condition="Exists('..\..\..\eurosound_redux\packages\Fody.6.6.0\build\Fody.targets')" />
