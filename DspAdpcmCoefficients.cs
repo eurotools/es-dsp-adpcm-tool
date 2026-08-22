@@ -1,11 +1,26 @@
+//-------------------------------------------------------------------------------------------------------------------------------
+//   _____                       _____      _                     _____  _____   _____ __  __
+//  / ____|                     / ____|    | |              /\   |  __ \|  __ \ / ____|  \/  |
+// | |  __  __ _ _ __ ___   ___| |    _   _| |__   ___     /  \  | |  | | |__) | |    | \  / |
+// | | |_ |/ _` | '_ ` _ \ / _ \ |   | | | | '_ \ / _ \   / /\ \ | |  | |  ___/| |    | |\/| |
+// | |__| | (_| | | | | | |  __/ |___| |_| | |_) |  __/  / ____ \| |__| | |    | |____| |  | |
+//  \_____|\__,_|_| |_| |_|\___|\_____\__,_|_.__/ \___| /_/    \_\_____/|_|     \_____|_|  |_|
+//
+//-------------------------------------------------------------------------------------------------------------------------------
+// DSP Predictor Coefficient Analysis
+//-------------------------------------------------------------------------------------------------------------------------------
 using System;
 
 namespace DspAdpcmTool
 {
     // Coefficient analysis for Nintendo DSP ADPCM. Based on the documented
     // least-squares predictor clustering algorithm used by compatible encoders.
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
     internal static class DspAdpcmCoefficients
     {
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static short[] Calculate(short[] source)
         {
             const int PredictorCount = 8;
@@ -98,6 +113,7 @@ namespace DspAdpcmTool
             return coefficients;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static double[][] CreateMatrix(int rowCount)
         {
             double[][] matrix = new double[rowCount][];
@@ -109,6 +125,7 @@ namespace DspAdpcmTool
             return matrix;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static short RoundCoefficient(double value)
         {
             if (value > short.MaxValue)
@@ -124,6 +141,7 @@ namespace DspAdpcmTool
             return (short)Math.Round(value);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void CalculateInnerProducts(double[] output, short[] pcmHistory)
         {
             for (int lag = 0; lag <= 2; lag++)
@@ -136,6 +154,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void CalculateOuterProducts(double[][] matrix, short[] pcmHistory)
         {
             for (int row = 1; row <= 2; row++)
@@ -152,6 +171,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static bool AnalyzeRanges(double[][] m, int[] idx, double[] reciprocal)
         {
             double value;
@@ -236,6 +256,7 @@ namespace DspAdpcmTool
             return minimum / maximum < 1e-10;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void ApplyBidirectionalFilter(double[][] matrix, int[] pivots, double[] output)
         {
             double temporary;
@@ -275,6 +296,7 @@ namespace DspAdpcmTool
 
             output[0] = 1;
         }
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static bool MergeQuadratic(double[] vector)
         {
             double secondOrder = vector[2];
@@ -290,6 +312,7 @@ namespace DspAdpcmTool
             return Math.Abs(vector[1]) > 1;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void FinishRecord(double[] input, double[,] output, int row)
         {
             LimitRecord(input);
@@ -298,6 +321,7 @@ namespace DspAdpcmTool
             output[row, 2] = input[2];
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void FinishRecord(double[] input, double[] output)
         {
             LimitRecord(input);
@@ -306,6 +330,7 @@ namespace DspAdpcmTool
             output[2] = input[2];
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void LimitRecord(double[] record)
         {
             const double Limit = 0.9999999999;
@@ -322,6 +347,7 @@ namespace DspAdpcmTool
                 }
             }
         }
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void ApplyMatrixFilter(double[,] source, int row, double[] destination, double[][] matrix)
         {
             matrix[2][0] = 1;
@@ -351,6 +377,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void MergeAndFinishRecord(double[] source, double[] destination)
         {
             double[] temporary = new double[3];
@@ -379,6 +406,7 @@ namespace DspAdpcmTool
             FinishRecord(temporary, destination);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static double CalculateContrast(double[] predictor, double[,] records, int row)
         {
             double recordValue = (records[row, 2] * records[row, 1] - records[row, 1])
@@ -395,6 +423,7 @@ namespace DspAdpcmTool
                 + 2 * (-records[row, 1] * recordValue - records[row, 2]) * outerProduct;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void RefineRecordClusters(
             double[][] bestRecords,
             int clusterCount,

@@ -1,7 +1,21 @@
+//-------------------------------------------------------------------------------------------------------------------------------
+//   _____                       _____      _                     _____  _____   _____ __  __
+//  / ____|                     / ____|    | |              /\   |  __ \|  __ \ / ____|  \/  |
+// | |  __  __ _ _ __ ___   ___| |    _   _| |__   ___     /  \  | |  | | |__) | |    | \  / |
+// | | |_ |/ _` | '_ ` _ \ / _ \ |   | | | | '_ \ / _ \   / /\ \ | |  | |  ___/| |    | |\/| |
+// | |__| | (_| | | | | | |  __/ |___| |_| | |_) |  __/  / ____ \| |__| | |    | |____| |  | |
+//  \_____|\__,_|_| |_| |_|\___|\_____\__,_|_.__/ \___| /_/    \_\_____/|_|     \_____|_|  |_|
+//
+//-------------------------------------------------------------------------------------------------------------------------------
+// GameCube DSP ADPCM Codec
+//-------------------------------------------------------------------------------------------------------------------------------
 using System;
 
 namespace DspAdpcmTool
 {
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
     internal sealed class DspContext
     {
         internal short[] Coefficients;
@@ -15,6 +29,9 @@ namespace DspAdpcmTool
         internal short LoopHistory2;
     }
 
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
     internal static class DspAdpcmCodec
     {
         internal const int SamplesPerFrame = 14;
@@ -23,6 +40,7 @@ namespace DspAdpcmTool
         private const int NibblesPerFrame = 16;
         private const int HeaderNibblesPerFrame = 2;
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static int SampleToNibble(int sample)
         {
             int completeFrames = sample / SamplesPerFrame;
@@ -31,6 +49,7 @@ namespace DspAdpcmTool
             return completeFrames * NibblesPerFrame + sampleInFrame + HeaderNibblesPerFrame;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static int SampleCountToNibbleCount(int sampleCount)
         {
             int completeFrames = sampleCount / SamplesPerFrame;
@@ -42,12 +61,14 @@ namespace DspAdpcmTool
             return completeFrames * NibblesPerFrame + remainingNibbles;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static int SampleCountToByteCount(int sampleCount)
         {
             int nibbleCount = SampleCountToNibbleCount(sampleCount);
             return (nibbleCount + 1) / 2;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static byte[] Encode(short[] pcm, out DspContext context)
         {
             short[] coefs = DspAdpcmCoefficients.Calculate(pcm);
@@ -88,6 +109,7 @@ namespace DspAdpcmTool
             return output;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void EncodeFrame(short[] pcm, int count, byte[] output, short[] coefs)
         {
             const int PredictorCount = 8;
@@ -141,6 +163,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void EncodePredictor(short[] input, int count, short c0, short c1, int[] pcm, int[] adpcm, out int scalePower, out double totalError)
         {
             pcm[0] = input[0];
@@ -212,11 +235,13 @@ namespace DspAdpcmTool
             } while (scalePower < 12 && maxOverflow > 1);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static int Clamp16(int value)
         {
             return Math.Max(short.MinValue, Math.Min(short.MaxValue, value));
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         internal static void SetLoopContext(byte[] adpcm, int sample, DspContext context)
         {
             int history1 = 0;

@@ -1,3 +1,14 @@
+//-------------------------------------------------------------------------------------------------------------------------------
+//   _____                       _____      _                     _____  _____   _____ __  __
+//  / ____|                     / ____|    | |              /\   |  __ \|  __ \ / ____|  \/  |
+// | |  __  __ _ _ __ ___   ___| |    _   _| |__   ___     /  \  | |  | | |__) | |    | \  / |
+// | | |_ |/ _` | '_ ` _ \ / _ \ |   | | | | '_ \ / _ \   / /\ \ | |  | |  ___/| |    | |\/| |
+// | |__| | (_| | | | | | |  __/ |___| |_| | |_) |  __/  / ____ \| |__| | |    | |____| |  | |
+//  \_____|\__,_|_| |_| |_|\___|\_____\__,_|_.__/ \___| /_/    \_\_____/|_|     \_____|_|  |_|
+//
+//-------------------------------------------------------------------------------------------------------------------------------
+// Command Line and DSP File Operations
+//-------------------------------------------------------------------------------------------------------------------------------
 using NAudio.Wave;
 using System;
 using System.IO;
@@ -5,9 +16,15 @@ using System.Text;
 
 namespace DspAdpcmTool
 {
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------
     internal static class CliProgram
     {
         private const int HeaderSize = 96;
+        //-------------------------------------------------------------------------------------------------------------------------------
+        //-------------------------------------------------------------------------------------------------------------------------------
+        //-------------------------------------------------------------------------------------------------------------------------------
         private sealed class DspFile
         {
             internal int Samples;
@@ -19,6 +36,9 @@ namespace DspAdpcmTool
             internal byte[] Data;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
+        //-------------------------------------------------------------------------------------------------------------------------------
+        //-------------------------------------------------------------------------------------------------------------------------------
         private sealed class EncodedChannelInfo
         {
             internal DspContext Context;
@@ -28,6 +48,7 @@ namespace DspAdpcmTool
             internal uint CurrentNibble;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static int Main(string[] args)
         {
             try
@@ -65,17 +86,20 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static bool IsHelp(string argument)
         {
             return argument.IndexOf("help", StringComparison.OrdinalIgnoreCase) >= 0
                 || argument.IndexOf('?') >= 0;
         }
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void Usage()
         {
             Console.WriteLine("Usage:");
             Console.WriteLine("  DSPADPCM -E <input.wav> <output.dsp> [-L<start>-<end>]");
             Console.WriteLine("  DSPADPCM -D <input.dsp> <output.wav>");
         }
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static int Encode(string[] args)
         {
             string input = args[1];
@@ -148,6 +172,7 @@ namespace DspAdpcmTool
             return 0;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void ValidateInputFormat(WaveFormat format)
         {
             if (format.Encoding != WaveFormatEncoding.Pcm || format.BitsPerSample != 16)
@@ -161,6 +186,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static byte[] ReadAllBytes(WaveFileReader reader)
         {
             byte[] data = new byte[checked((int)reader.Length)];
@@ -187,6 +213,7 @@ namespace DspAdpcmTool
             return truncated;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static short[][] DeinterleavePcm(byte[] interleavedPcm, int channelCount)
         {
             const int BytesPerSample = 2;
@@ -210,6 +237,7 @@ namespace DspAdpcmTool
             return channels;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void ValidateLoop(bool looped, uint loopStart, uint loopEnd, int sampleFrames)
         {
             if (looped && (loopStart >= sampleFrames || loopEnd > sampleFrames || loopEnd <= loopStart))
@@ -220,6 +248,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static EncodedChannelInfo WriteChannel(
             string path,
             short[] pcm,
@@ -283,6 +312,7 @@ namespace DspAdpcmTool
             };
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void WriteReport(
             string input,
             int sampleCount,
@@ -339,6 +369,7 @@ namespace DspAdpcmTool
             }
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static int Decode(string[] args)
         {
             DspFile leftChannel = ReadDsp(args[1]);
@@ -372,6 +403,7 @@ namespace DspAdpcmTool
             return 0;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static byte[] InterleavePcm(short[] left, short[] right)
         {
             int channelCount = right == null ? 1 : 2;
@@ -390,6 +422,7 @@ namespace DspAdpcmTool
             return output;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static DspFile ReadDsp(string path)
         {
             using (BinaryReader reader = new BinaryReader(File.OpenRead(path)))
@@ -443,6 +476,7 @@ namespace DspAdpcmTool
                 return file;
             }
         }
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static short[] DecodeChannel(DspFile f)
         {
             short[] pcm = new short[f.Samples];
@@ -494,23 +528,27 @@ namespace DspAdpcmTool
             return pcm;
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void WriteInt16LittleEndian(byte[] destination, int offset, short value)
         {
             destination[offset] = (byte)value;
             destination[offset + 1] = (byte)(value >> 8);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void WriteUInt16BigEndian(BinaryWriter writer, ushort value)
         {
             writer.Write((byte)(value >> 8));
             writer.Write((byte)value);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void WriteInt16BigEndian(BinaryWriter writer, short value)
         {
             WriteUInt16BigEndian(writer, unchecked((ushort)value));
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static void WriteUInt32BigEndian(BinaryWriter writer, uint value)
         {
             writer.Write((byte)(value >> 24));
@@ -519,11 +557,13 @@ namespace DspAdpcmTool
             writer.Write((byte)value);
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static ushort ReadUInt16BigEndian(BinaryReader reader)
         {
             return (ushort)((reader.ReadByte() << 8) | reader.ReadByte());
         }
 
+        //-------------------------------------------------------------------------------------------------------------------------------
         private static uint ReadUInt32BigEndian(BinaryReader reader)
         {
             return ((uint)reader.ReadByte() << 24)
